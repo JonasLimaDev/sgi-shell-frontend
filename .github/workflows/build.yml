@@ -1,0 +1,42 @@
+name: Build Unified SGI Shell
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  repository_dispatch:
+    types: [layer-updated]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+
+    steps:
+      - name: Checkout Shell
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          registry-url: 'https://npm.pkg.github.com'
+          scope: '@jonaslimadev'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }} # troque por secrets.PACKAGES_TOKEN se usar PAT
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Build unified Nuxt output
+        run: npm run build
+        env:
+          NUXT_PUBLIC_API_BASE: ${{ vars.NUXT_PUBLIC_API_BASE }}
+          NUXT_PUBLIC_LOGIN_PATH: ${{ vars.NUXT_PUBLIC_LOGIN_PATH || '/login' }}
