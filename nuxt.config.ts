@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 const currentDir = dirname(fileURLToPath(import.meta.url))
 const require = createRequire(import.meta.url)
 
+
 // Ignora LOCAL_LAYERS automaticamente em ambientes de CI (ex.: GitHub Actions define CI=true)
 const localLayers = new Set<string>(
   process.env.CI
@@ -87,9 +88,10 @@ export default defineNuxtConfig({
       const shellCssPath = join(currentDir, 'app/assets/css/shell.css')
 
       // Todos os @import antes dos @source para manter o CSS válido
-      const cssLines = [
+     const cssLines = [
         `@import "${toCssPath(join(coreDir, 'app/assets/css/main.css'))}";`,
         ...(existsSync(shellCssPath) ? [`@import "${toCssPath(shellCssPath)}";`] : []),
+        `@source "${toCssPath(join(coreDir, 'app'))}";`,
         ...moduleDirs.map(dir => `@source "${toCssPath(join(dir, 'app'))}";`),
         `@source "${toCssPath(join(currentDir, 'app'))}";`,
       ]
@@ -107,7 +109,13 @@ export default defineNuxtConfig({
     },
   ],
 
-  vite: {
+vite: {
+    resolve: {
+      dedupe: ['vue', 'vue-router', 'pinia'],
+    },
+    ssr: {
+      noExternal: ['pinia'],
+    },
     server: {
       fs: {
         allow: [
@@ -120,10 +128,14 @@ export default defineNuxtConfig({
     },
   },
 
-  runtimeConfig: {
+runtimeConfig: {
     public: {
-      apiBase: process.env.NUXT_PUBLIC_API_BASE || '/api',
+      ssoApiBase: process.env.NUXT_PUBLIC_SSO_API_BASE || 'http://localhost:8000',
+      apiBase: process.env.NUXT_PUBLIC_API_BASE || '',
       loginPath: process.env.NUXT_PUBLIC_LOGIN_PATH || '/login',
+      registerPath: process.env.NUXT_PUBLIC_REGISTER_PATH || '/register',
+      // Exemplo ao adicionar APIs de módulos futuros:
+      // estoqueApiBase: process.env.NUXT_PUBLIC_ESTOQUE_API_BASE || 'http://localhost:8001',
     },
   },
 })
