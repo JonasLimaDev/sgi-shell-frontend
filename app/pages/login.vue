@@ -1,6 +1,6 @@
 <!-- sgi-shell-frontend/app/pages/login.vue -->
 <script setup lang="ts">
-definePageMeta({ layout: 'default' })
+definePageMeta({ layout: 'auth' })
 
 const authStore = useCoreAuthStore()
 const config = useRuntimeConfig()
@@ -13,6 +13,7 @@ const form = reactive<LoginSchema>({
 
 const isSubmitting = ref(false)
 const errorMessage = ref('')
+const showRegisteredAlert = ref(route.query.registered === '1')
 
 const redirectTarget = computed(() => {
   const raw = route.query.redirect
@@ -21,8 +22,6 @@ const redirectTarget = computed(() => {
   }
   return '/'
 })
-
-const justRegistered = computed(() => route.query.registered === '1')
 
 onMounted(async () => {
   if (authStore.isAuthenticated) {
@@ -49,77 +48,71 @@ async function handleSubmit() {
 </script>
 
 <template>
-  <div class="mx-auto mt-10 max-w-md">
-    <div class="ui-card">
-      <div class="ui-card-header flex-col gap-1">
-        <h1 class="typo-page-title">Entrar</h1>
-        <p class="typo-subtitle">Acesse sua conta para utilizar os módulos do SGI.</p>
-      </div>
+  <CoreCard
+    size="lg"
+    centered
+    title="Entrar"
+    subtitle="Acesse sua conta para utilizar os módulos do SGI."
+  >
+    <form class="space-y-4 sm:space-y-5" @submit.prevent="handleSubmit">
+      <CoreAlert
+        v-if="showRegisteredAlert"
+        variant="confirm"
+        title="Conta criada com sucesso"
+        message="Faça login para continuar. Caso sua conta dependa de ativação, aguarde a liberação do administrador."
+        dismissible
+        @dismiss="showRegisteredAlert = false"
+      />
 
-      <form class="space-y-4 p-5" @submit.prevent="handleSubmit">
-        <div
-          v-if="justRegistered"
-          class="rounded-lg border border-confirm-border bg-surface-muted px-3 py-2"
-        >
-          <p class="typo-confirm">
-            Conta criada com sucesso. Faça login para continuar (se houver aprovação de administrador, aguarde a ativação).
-          </p>
-        </div>
+      <CoreAlert
+        v-if="errorMessage"
+        variant="alert"
+        :message="errorMessage"
+        dismissible
+        @dismiss="errorMessage = ''"
+      />
 
-        <div
-          v-if="errorMessage"
-          class="rounded-lg border border-alert-border bg-surface-muted px-3 py-2"
-        >
-          <p class="typo-alert">{{ errorMessage }}</p>
-        </div>
+      <CoreInput
+        v-model="form.username"
+        label="Usuário ou e-mail"
+        name="username"
+        type="text"
+        autocomplete="username"
+        placeholder="seu.usuario ou email@exemplo.com"
+        required
+        :disabled="isSubmitting"
+      />
 
-        <div class="space-y-1.5">
-          <label for="login-username" class="typo-label block">Usuário ou e-mail</label>
-          <input
-            id="login-username"
-            v-model="form.username"
-            type="text"
-            name="username"
-            autocomplete="username"
-            required
-            :disabled="isSubmitting"
-            class="w-full rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-confirm disabled:opacity-60"
-            placeholder="seu.usuario ou email@exemplo.com"
-          >
-        </div>
+      <CoreInput
+        v-model="form.password"
+        label="Senha"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        placeholder="••••••••"
+        required
+        :disabled="isSubmitting"
+      />
 
-        <div class="space-y-1.5">
-          <label for="login-password" class="typo-label block">Senha</label>
-          <input
-            id="login-password"
-            v-model="form.password"
-            type="password"
-            name="password"
-            autocomplete="current-password"
-            required
-            :disabled="isSubmitting"
-            class="w-full rounded-xl border border-line bg-canvas px-3 py-2 text-sm text-content focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-confirm disabled:opacity-60"
-            placeholder="••••••••"
-          >
-        </div>
-
-        <button
+      <div class="pt-1">
+        <CoreButton
           type="submit"
-          class="btn btn-md btn-confirm w-full"
-          :disabled="isSubmitting"
+          variant="confirm"
+          block
+          :loading="isSubmitting"
         >
           {{ isSubmitting ? 'Entrando...' : 'Entrar' }}
-        </button>
-      </form>
-
-      <div class="ui-card-footer text-center">
-        <p class="typo-muted">
-          Ainda não tem conta?
-          <NuxtLink :to="config.public.registerPath" class="typo-link">
-            Criar conta
-          </NuxtLink>
-        </p>
+        </CoreButton>
       </div>
-    </div>
-  </div>
+    </form>
+
+    <template #footer>
+      <p class="typo-muted text-center">
+        Ainda não tem conta?
+        <NuxtLink :to="config.public.registerPath" class="typo-link">
+          Criar conta
+        </NuxtLink>
+      </p>
+    </template>
+  </CoreCard>
 </template>
