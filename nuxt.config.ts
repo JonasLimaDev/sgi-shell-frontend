@@ -33,11 +33,11 @@ const CORE_LAYER: LayerEntry = {
 
 // Deixe vazio por enquanto; adicione cada módulo real aqui quando estiver pronto
 const DOMAIN_LAYERS: LayerEntry[] = [
-  // {
-  //   slug: 'estoque',
-  //   pkgName: '@jonaslimadev/sgi-estoque-frontend',
-  //   localDir: '../sgi-estoque-frontend',
-  // },
+  {
+    slug: 'gerencia-estacionamento',
+    pkgName: '@jonaslimadev/gerencia-estacionamento',
+    localDir: '../gerencia-estacionamento',
+  },
 ]
 
 function resolveLayerExtend(layer: LayerEntry): string {
@@ -136,6 +136,8 @@ runtimeConfig: {
       registerPath: process.env.NUXT_PUBLIC_REGISTER_PATH || '/register',
       // Exemplo ao adicionar APIs de módulos futuros:
       // estoqueApiBase: process.env.NUXT_PUBLIC_ESTOQUE_API_BASE || 'http://localhost:8001',
+      estacionamentoApiBase:
+      process.env.NUXT_PUBLIC_ESTACIONAMENTO_API_BASE || 'http://localhost:8080'
     },
   },
 })
