@@ -1,25 +1,35 @@
-// sgi-shell-frontend/app/app.config.ts
 export default defineAppConfig({
   sgi: {
     appName: 'SGI',
     navItems: {
-      // `home` já é herdado do Core; defina `home: false` se quiser ocultá-lo
       estacionamento: {
         label: 'Estacionamento',
+        description: 'Consulta de placas, proprietários e ocorrências.',
         to: '/estacionamento',
         order: 10,
         requiresAuth: true,
-        // opcionais:
-        // requiredGroup: 'Estacionamento',
-        // requiredPermission: 'estacionamento.view_veiculo',
+        children: [
+          {
+            label: 'Consulta de Veículos',
+            shortLabel: 'Consulta',
+            to: '/estacionamento',
+            order: 1,
+            exact: true,
+          },
+          {
+            label: 'Proprietários & Veículos',
+            shortLabel: 'Proprietários',
+            to: '/estacionamento/proprietarios',
+            order: 2,
+          },
+          {
+            label: 'Ocorrências',
+            to: '/estacionamento/ocorrencias',
+            order: 3,
+          },
+        ],
       },
-      // Futuras aplicações entram apenas aqui:
-      // estoque: {
-      //   label: 'Estoque',
-      //   to: '/estoque',
-      //   order: 20,
-      //   requiresAuth: true,
-      // },
+      // Próximas layers entram só aqui (ou no app/app.config.ts da própria layer)
     },
   },
 })
